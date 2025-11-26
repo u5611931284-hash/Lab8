@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: access-nginx
+spec:
+  podSelector:
+    matchLabels:
+      app: nginx
+  policyTypes:
+  - Ingress    
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          access: "true"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+  labels: 
+    app: nginx
+spec:
+  containers:
+  - name: np1-nginx
+    image: nginx:1.29-alpine
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox
+  labels:
+    app: sleepy
+spec:
+  containers:
+  - name: np1-busybox
+    image: busybox:stable
+    command:
+    - sleep
+    - "3600"
